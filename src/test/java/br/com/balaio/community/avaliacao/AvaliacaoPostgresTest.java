@@ -26,7 +26,9 @@ import br.com.balaio.community.avaliacao.application.port.out.PedidosAvaliaveisP
 import br.com.balaio.community.avaliacao.domain.PedidoAvaliavel;
 import br.com.balaio.community.shared.exception.ConflitoException;
 import br.com.balaio.community.shared.security.Papel;
+import br.com.balaio.community.shared.paginacao.Pagina;
 import br.com.balaio.community.shared.security.UsuarioAutenticado;
+import br.com.balaio.community.shared.servicos.PerfilPort;
 
 @EnabledIfEnvironmentVariable(named = "COMMUNITY_POSTGRES_TEST", matches = "true")
 @SpringBootTest(properties = "balaio.worker.enabled=false")
@@ -43,6 +45,7 @@ class AvaliacaoPostgresTest {
 
     @Autowired AvaliacaoService avaliacoes;
     @MockitoBean PedidosAvaliaveisPort pedidos;
+    @MockitoBean PerfilPort perfis;
     @MockitoBean JwtDecoder decoder;
 
     @Test
@@ -60,11 +63,36 @@ class AvaliacaoPostgresTest {
                 primeiro.comprador())).isInstanceOf(ConflitoException.class);
     }
 
+    @Test
+    void listaAvaliacoesPublicasDaPecaComAutorReduzidoEAspectosMaisCitados() {
+        UUID artesao = UUID.randomUUID();
+        String peca = "jarra-" + artesao;
+        when(perfis.nomeDoUsuario(any())).thenReturn("joana maria ferreira");
+        avaliar(artesao, peca, 5, List.of("Fiel às fotos", "Prazo"));
+        avaliar(artesao, peca, 3, List.of("Fiel às fotos"));
+
+        var publicas = avaliacoes.listarDaPeca(peca, Pagina.de(0, 1));
+
+        assertThat(publicas.resumo().total()).isEqualTo(2);
+        assertThat(publicas.resumo().media()).isEqualByComparingTo("4.0");
+        assertThat(publicas.resumo().aspectos().getFirst().aspecto()).isEqualTo("Fiel às fotos");
+        assertThat(publicas.resumo().aspectos().getFirst().quantidade()).isEqualTo(2);
+        assertThat(publicas.avaliacoes()).hasSize(1);
+        assertThat(publicas.avaliacoes().getFirst().autorExibicao()).isEqualTo("Joana F.");
+        assertThat(publicas.temMais()).isTrue();
+        assertThat(avaliacoes.listarDoArtesao("artesao-" + artesao, Pagina.de(0, 5)).resumo().total())
+                .isEqualTo(2);
+    }
+
     private Avaliado avaliar(UUID artesao, int nota, List<String> aspectos) {
+        return avaliar(artesao, "vaso", nota, aspectos);
+    }
+
+    private Avaliado avaliar(UUID artesao, String peca, int nota, List<String> aspectos) {
         UUID pedido = UUID.randomUUID();
         var comprador = new UsuarioAutenticado(UUID.randomUUID(), Papel.COMPRADOR, "t-" + pedido);
         when(pedidos.buscarDoComprador(any(), any()))
-                .thenReturn(new PedidoAvaliavel(pedido, comprador.id(), artesao, "vaso", "entregue"));
+                .thenReturn(new PedidoAvaliavel(pedido, comprador.id(), artesao, peca, "entregue"));
         avaliacoes.avaliar(pedido, new NovaAvaliacao(nota, null, aspectos), comprador);
         return new Avaliado(pedido, comprador);
     }

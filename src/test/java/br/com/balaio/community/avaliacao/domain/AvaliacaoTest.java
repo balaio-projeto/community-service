@@ -54,6 +54,34 @@ class AvaliacaoTest {
         assertThat(Reputacao.das(List.of()).media()).isNull();
     }
 
+    @Test
+    void nomeDeExibicaoMantemPrimeiroNomeEInicialDoUltimo() {
+        assertThat(NomeDeExibicao.reduzir("maria da silva")).isEqualTo("Maria S.");
+        assertThat(NomeDeExibicao.reduzir("  JOÃO   Ávila ")).isEqualTo("João Á.");
+        assertThat(NomeDeExibicao.reduzir("Iracema")).isEqualTo("Iracema");
+        assertThat(NomeDeExibicao.reduzir(" ")).isNull();
+        assertThat(NomeDeExibicao.reduzir("a".repeat(200) + " b")).hasSizeLessThanOrEqualTo(
+                NomeDeExibicao.TAMANHO_MAXIMO);
+        assertThat(NomeDeExibicao.paraExibir(null)).isEqualTo("Comprador");
+    }
+
+    @Test
+    void avaliacaoAssinadaGuardaSomenteNomeReduzido() {
+        var avaliacao = Avaliacao.registrar(pedido("entregue"), 4, null, null, AGORA).assinadaPor("Ana Paula Souza");
+
+        assertThat(avaliacao.autorExibicao()).isEqualTo("Ana S.");
+    }
+
+    @Test
+    void resumoListaDistribuicaoDeCincoParaUmaEstrela() {
+        var resumo = ResumoAvaliacoes.das(List.of(5, 1, 5), List.of());
+
+        assertThat(resumo.distribuicao()).extracting(ResumoAvaliacoes.FaixaDeNota::estrelas)
+                .containsExactly(5, 4, 3, 2, 1);
+        assertThat(resumo.distribuicao().getFirst().quantidade()).isEqualTo(2);
+        assertThat(resumo.media()).isEqualByComparingTo("3.7");
+    }
+
     private static PedidoAvaliavel pedido(String estado) {
         return new PedidoAvaliavel(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "vaso", estado);
     }

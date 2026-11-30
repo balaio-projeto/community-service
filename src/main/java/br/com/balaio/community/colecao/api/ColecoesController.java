@@ -53,7 +53,7 @@ public class ColecoesController {
     public ApiResponse<List<String>> alterar(@PathVariable String colecao,
             @RequestBody AlteracaoColecaoRequest corpo, UsuarioAutenticado usuario) {
         if (corpo == null || (corpo.adicionar() == null && corpo.remover() == null)) {
-            throw new RequisicaoInvalidaException("Informe itens para adicionar ou remover.");
+            throw new RequisicaoInvalidaException("Escolha ao menos um item para adicionar ou remover.");
         }
         return ApiResponse.sucesso(colecoes.alterar(usuario.id(), tipo(colecao), corpo.adicionar(), corpo.remover()));
     }
@@ -63,13 +63,13 @@ public class ColecoesController {
 
     private static TipoColecao tipo(String codigo) {
         return TipoColecao.deCodigo(codigo).orElseThrow(() -> new RecursoNaoEncontradoException(
-                "RECURSO_NAO_ENCONTRADO", "Recurso não encontrado."));
+                "RECURSO_NAO_ENCONTRADO", "Não encontramos o conteúdo que você procura."));
     }
 
     private static List<String> itensDoCorpo(Map<String, Object> corpo, TipoColecao tipo) {
         if (corpo == null || !(corpo.get(tipo.codigo()) instanceof List<?> lista)
                 || lista.stream().anyMatch(item -> !(item instanceof String))) {
-            throw new RequisicaoInvalidaException("Estado inválido.");
+            throw new RequisicaoInvalidaException("Não foi possível atualizar a lista. Atualize a página e tente novamente.");
         }
         return lista.stream().map(String.class::cast).toList();
     }

@@ -81,6 +81,6 @@ class PedidosDaConversaHttpAdapter implements PedidosDaConversaPort {
     }
 
     private static ServicoIndisponivelException commerceIndisponivel() {
-        return new ServicoIndisponivelException("COMMERCE_INDISPONIVEL", "Não foi possível consultar o pedido.");
+        return new ServicoIndisponivelException("COMMERCE_INDISPONIVEL", "Não foi possível consultar o pedido agora. Tente novamente em alguns instantes.");
     }
 }

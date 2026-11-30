@@ -223,7 +223,7 @@ public class VideoService {
     }
 
     static RecursoNaoEncontradoException naoEncontrado() {
-        return new RecursoNaoEncontradoException("VIDEO_NAO_ENCONTRADO", "Vídeo não encontrado.");
+        return new RecursoNaoEncontradoException("VIDEO_NAO_ENCONTRADO", "Não encontramos este vídeo.");
     }
 
     private OffsetDateTime agora() {

@@ -39,9 +39,9 @@ class PedidosAvaliaveisHttpAdapter implements PedidosAvaliaveisPort {
             return new PedidoAvaliavel(pedidoId, UUID.fromString(pedido.path("compradorId").asString()),
                     artesaoDoPedido(pedido, pecaSlug, tokenComprador), pecaSlug, pedido.path("estado").asString());
         } catch (HttpClientErrorException.NotFound | HttpClientErrorException.Forbidden naoEhDoComprador) {
-            throw new RecursoNaoEncontradoException("PEDIDO_NAO_ENCONTRADO", "Pedido não encontrado.");
+            throw new RecursoNaoEncontradoException("PEDIDO_NAO_ENCONTRADO", "Não encontramos este pedido. Confira a lista dos seus pedidos.");
         } catch (RestClientException | RespostaIncompativelException | IllegalArgumentException indisponivel) {
-            throw new ServicoIndisponivelException("COMMERCE_INDISPONIVEL", "Não foi possível consultar o pedido.");
+            throw new ServicoIndisponivelException("COMMERCE_INDISPONIVEL", "Não foi possível consultar o pedido agora. Tente novamente em alguns instantes.");
         }
     }
 
@@ -70,6 +70,6 @@ class PedidosAvaliaveisHttpAdapter implements PedidosAvaliaveisPort {
 
     private static ServicoIndisponivelException artesaoNaoIdentificado() {
         return new ServicoIndisponivelException("ARTESAO_NAO_IDENTIFICADO",
-                "Não foi possível identificar o artesão deste pedido.");
+                "Não foi possível identificar o artesão deste pedido agora. Tente novamente em alguns instantes.");
     }
 }

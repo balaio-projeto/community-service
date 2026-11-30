@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,11 +23,14 @@ import br.com.balaio.community.avaliacao.domain.Avaliacao;
 import br.com.balaio.community.avaliacao.domain.Reputacao;
 import br.com.balaio.community.shared.api.ApiResponse;
 import br.com.balaio.community.shared.config.OpenApiConfig;
+import br.com.balaio.community.shared.paginacao.Pagina;
 import br.com.balaio.community.shared.security.UsuarioAutenticado;
 
 @RestController
 @Tag(name = "Avaliações", description = "Avaliação de compras entregues e reputação dos artesãos")
 public class AvaliacoesController {
+    static final int TAMANHO_PADRAO_LISTAGEM = 5;
+
     private final AvaliacaoService avaliacoes;
 
     public AvaliacoesController(AvaliacaoService avaliacoes) {
@@ -53,6 +57,24 @@ public class AvaliacoesController {
     @Operation(summary = "Média e distribuição das notas recebidas pelo artesão")
     public ApiResponse<Reputacao> reputacao(@PathVariable String artesaoSlug) {
         return ApiResponse.sucesso(avaliacoes.reputacaoDoArtesao(artesaoSlug));
+    }
+
+    @GetMapping("/api/v1/pecas/{slug}/avaliacoes")
+    @Operation(summary = "Avaliações públicas de uma peça com resumo (mais recentes primeiro, paginado)")
+    public ApiResponse<AvaliacoesPublicasResponse> avaliacoesDaPeca(@PathVariable String slug,
+            @RequestParam(defaultValue = "0") int pagina,
+            @RequestParam(defaultValue = "" + TAMANHO_PADRAO_LISTAGEM) int tamanho) {
+        return ApiResponse.sucesso(AvaliacoesPublicasResponse.de(
+                avaliacoes.listarDaPeca(slug, Pagina.de(pagina, tamanho))));
+    }
+
+    @GetMapping("/api/v1/artesaos/{artesaoSlug}/avaliacoes")
+    @Operation(summary = "Avaliações públicas recebidas pelo artesão com resumo (mais recentes primeiro, paginado)")
+    public ApiResponse<AvaliacoesPublicasResponse> avaliacoesDoArtesao(@PathVariable String artesaoSlug,
+            @RequestParam(defaultValue = "0") int pagina,
+            @RequestParam(defaultValue = "" + TAMANHO_PADRAO_LISTAGEM) int tamanho) {
+        return ApiResponse.sucesso(AvaliacoesPublicasResponse.de(
+                avaliacoes.listarDoArtesao(artesaoSlug, Pagina.de(pagina, tamanho))));
     }
 
     public record AvaliacaoResponse(UUID id, UUID pedidoId, int nota, String comentario, List<String> aspectos,

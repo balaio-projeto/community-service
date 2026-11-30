@@ -33,6 +33,6 @@ public enum FiltroModeracaoVideo {
         }
         return Arrays.stream(values()).filter(filtro -> filtro.codigo.equals(codigo.strip())).findFirst()
                 .orElseThrow(() -> new RequisicaoInvalidaException(
-                        "Estado inválido; use todos, publicada ou suspensa."));
+                        "Escolha um filtro válido: todos, publicados ou suspensos."));
     }
 }

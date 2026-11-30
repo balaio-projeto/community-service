@@ -10,7 +10,7 @@ import br.com.balaio.community.shared.exception.ConflitoException;
 import br.com.balaio.community.shared.exception.RequisicaoInvalidaException;
 
 public record Avaliacao(UUID id, UUID pedidoId, UUID compradorId, UUID artesaoId, String pecaSlug, int nota,
-        String comentario, List<String> aspectos, OffsetDateTime criadaEm) {
+        String comentario, List<String> aspectos, OffsetDateTime criadaEm, String autorExibicao) {
 
     public static final int NOTA_MINIMA = 1;
     public static final int NOTA_MAXIMA = 5;
@@ -31,7 +31,12 @@ public record Avaliacao(UUID id, UUID pedidoId, UUID compradorId, UUID artesaoId
             throw new RequisicaoInvalidaException("Escolha uma nota entre 1 e 5.");
         }
         return new Avaliacao(UUID.randomUUID(), pedido.id(), pedido.compradorId(), pedido.artesaoId(),
-                pedido.pecaSlug(), nota, comentarioValido(comentario), aspectosValidos(aspectos), agora);
+                pedido.pecaSlug(), nota, comentarioValido(comentario), aspectosValidos(aspectos), agora, null);
+    }
+
+    public Avaliacao assinadaPor(String nomeCompleto) {
+        return new Avaliacao(id, pedidoId, compradorId, artesaoId, pecaSlug, nota, comentario, aspectos, criadaEm,
+                NomeDeExibicao.reduzir(nomeCompleto));
     }
 
     public static ConflitoException pedidoNaoAvaliavel() {
@@ -60,7 +65,7 @@ public record Avaliacao(UUID id, UUID pedidoId, UUID compradorId, UUID artesaoId
                 .forEach(semRepeticao::add);
         if (semRepeticao.size() > QUANTIDADE_MAXIMA_ASPECTOS
                 || semRepeticao.stream().anyMatch(aspecto -> aspecto.length() > TAMANHO_MAXIMO_ASPECTO)) {
-            throw new RequisicaoInvalidaException("Aspectos inválidos.");
+            throw new RequisicaoInvalidaException("Selecione apenas os aspectos disponíveis na avaliação.");
         }
         return List.copyOf(semRepeticao);
     }

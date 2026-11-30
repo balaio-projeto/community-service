@@ -39,6 +39,9 @@ class MediacaoJpaEntity {
     @Column(length = 40)
     private String decisao;
 
+    @Column(name = "motivo_decisao", length = Mediacao.TAMANHO_MAXIMO_MOTIVO_DECISAO)
+    private String motivoDecisao;
+
     @Column(name = "decisao_id", unique = true)
     private UUID decisaoId;
 
@@ -79,6 +82,7 @@ class MediacaoJpaEntity {
     void copiarEstadoDe(Mediacao mediacao) {
         estado = mediacao.estado().codigo();
         decisao = mediacao.decisao() == null ? null : mediacao.decisao().codigo();
+        motivoDecisao = mediacao.motivoDecisao();
         decisaoId = mediacao.decisaoId();
         tentativas = mediacao.tentativasEntrega();
         ultimoErro = mediacao.ultimoErroEntrega();
@@ -90,6 +94,6 @@ class MediacaoJpaEntity {
     Mediacao paraDominio() {
         return Mediacao.reconstituir(new Mediacao.Dados(id, pedidoId, compradorId, artesaoId, assunto, relato,
                 EstadoMediacao.deCodigo(estado), decisao == null ? null : DecisaoMediacao.deCodigo(decisao),
-                decisaoId, tentativas, ultimoErro, criadaEm, atualizadaEm, canceladaPor, canceladaEm));
+                motivoDecisao, decisaoId, tentativas, ultimoErro, criadaEm, atualizadaEm, canceladaPor, canceladaEm));
     }
 }

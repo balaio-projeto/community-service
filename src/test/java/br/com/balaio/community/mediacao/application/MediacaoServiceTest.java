@@ -33,6 +33,7 @@ import br.com.balaio.community.mediacao.domain.EstadoMediacao;
 import br.com.balaio.community.shared.exception.AcessoNegadoException;
 import br.com.balaio.community.shared.exception.ConflitoException;
 import br.com.balaio.community.shared.exception.RecursoNaoEncontradoException;
+import br.com.balaio.community.shared.exception.RequisicaoInvalidaException;
 import br.com.balaio.community.shared.paginacao.Pagina;
 import br.com.balaio.community.shared.security.Papel;
 import br.com.balaio.community.shared.security.UsuarioAutenticado;
@@ -154,11 +155,39 @@ class MediacaoServiceTest {
     }
 
     @Test
+    void registraDecisaoDeReembolsoComMotivoPersistido() {
+        var mediacao = mediacoes.abrir(abertura(UUID.randomUUID(), UUID.randomUUID()));
+        mediacoes.iniciarAnalise(mediacao.id());
+
+        var decidida = mediacoes.registrarDecisao(mediacao.id(), DecisaoMediacao.CANCELAR_REEMBOLSAR,
+                "  Peça chegou quebrada e o ateliê não tem reposição. ");
+
+        assertThat(decidida.motivoDecisao()).isEqualTo("Peça chegou quebrada e o ateliê não tem reposição.");
+        assertThat(mediacoes.consultar(mediacao.id()).motivoDecisao())
+                .isEqualTo("Peça chegou quebrada e o ateliê não tem reposição.");
+    }
+
+    @Test
+    void reembolsoSemMotivoNaoAlteraAMediacao() {
+        var mediacao = mediacoes.abrir(abertura(UUID.randomUUID(), UUID.randomUUID()));
+        mediacoes.iniciarAnalise(mediacao.id());
+
+        assertThatThrownBy(() -> mediacoes.registrarDecisao(mediacao.id(), DecisaoMediacao.CANCELAR_REEMBOLSAR, "curto"))
+                .isInstanceOf(RequisicaoInvalidaException.class);
+
+        var atual = mediacoes.consultar(mediacao.id());
+        assertThat(atual.estado()).isEqualTo(EstadoMediacao.EM_ANALISE);
+        assertThat(atual.decisao()).isNull();
+        assertThat(atual.motivoDecisao()).isNull();
+    }
+
+    @Test
     void decisaoComFalhaDeRedeFicaPendenteERetentaComMesmoIdentificador() {
         UUID pedido = UUID.randomUUID();
         var mediacao = mediacoes.abrir(abertura(pedido, UUID.randomUUID()));
         mediacoes.iniciarAnalise(mediacao.id());
-        mediacoes.registrarDecisao(mediacao.id(), DecisaoMediacao.CANCELAR_REEMBOLSAR);
+        mediacoes.registrarDecisao(mediacao.id(), DecisaoMediacao.CANCELAR_REEMBOLSAR,
+                "Peça chegou quebrada e o ateliê não tem reposição.");
         doThrow(FalhaNaEntregaException.temporaria("commerce indisponível", new ResourceAccessException("timeout"))).doNothing()
                 .when(commerce).aplicarDecisao(eq(pedido), any(UUID.class), eq(DecisaoMediacao.CANCELAR_REEMBOLSAR));
 
@@ -451,7 +480,8 @@ class MediacaoServiceTest {
     private Mediacao mediacaoDecidida(UUID pedido) {
         var mediacao = mediacoes.abrir(abertura(pedido, UUID.randomUUID()));
         mediacoes.iniciarAnalise(mediacao.id());
-        mediacoes.registrarDecisao(mediacao.id(), DecisaoMediacao.CANCELAR_REEMBOLSAR);
+        mediacoes.registrarDecisao(mediacao.id(), DecisaoMediacao.CANCELAR_REEMBOLSAR,
+                "Peça chegou quebrada e o ateliê não tem reposição.");
         return mediacao;
     }
 

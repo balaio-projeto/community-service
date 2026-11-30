@@ -99,8 +99,8 @@ class MediacoesEmMemoria implements MediacoesPort {
 
     private static Mediacao.Dados copiar(Mediacao mediacao) {
         return new Mediacao.Dados(mediacao.id(), mediacao.pedidoId(), mediacao.compradorId(), mediacao.artesaoId(),
-                mediacao.assunto(), mediacao.relato(), mediacao.estado(), mediacao.decisao(), mediacao.decisaoId(),
-                mediacao.tentativasEntrega(), mediacao.ultimoErroEntrega(), mediacao.criadaEm(),
+                mediacao.assunto(), mediacao.relato(), mediacao.estado(), mediacao.decisao(), mediacao.motivoDecisao(),
+                mediacao.decisaoId(), mediacao.tentativasEntrega(), mediacao.ultimoErroEntrega(), mediacao.criadaEm(),
                 mediacao.atualizadaEm(), mediacao.canceladaPor(), mediacao.canceladaEm());
     }
 }

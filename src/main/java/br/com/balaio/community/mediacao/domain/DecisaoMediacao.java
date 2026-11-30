@@ -21,6 +21,6 @@ public enum DecisaoMediacao {
 
     public static DecisaoMediacao deCodigo(String codigo) {
         return Arrays.stream(values()).filter(decisao -> decisao.codigo.equals(codigo)).findFirst()
-                .orElseThrow(() -> new RequisicaoInvalidaException("Decisão inválida."));
+                .orElseThrow(() -> new RequisicaoInvalidaException("Escolha uma decisão válida para a Mediação."));
     }
 }

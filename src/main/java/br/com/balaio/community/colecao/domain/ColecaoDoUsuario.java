@@ -19,13 +19,13 @@ public record ColecaoDoUsuario(UUID usuarioId, TipoColecao tipo, List<String> it
 
     public static ColecaoDoUsuario comItens(UUID usuarioId, TipoColecao tipo, List<String> recebidos) {
         if (recebidos == null || recebidos.stream().anyMatch(Objects::isNull)) {
-            throw new RequisicaoInvalidaException("Estado inválido.");
+            throw new RequisicaoInvalidaException("Não foi possível atualizar a lista. Atualize a página e tente novamente.");
         }
         var semRepeticao = new LinkedHashSet<String>();
         recebidos.stream().map(String::strip).filter(item -> !item.isEmpty()).forEach(semRepeticao::add);
         var itens = List.copyOf(semRepeticao);
         if (itens.stream().anyMatch(item -> !tipo.aceitaFormato(item))) {
-            throw new RequisicaoInvalidaException("Item inválido em " + tipo.codigo() + ".");
+            throw new RequisicaoInvalidaException("Não foi possível atualizar a lista. Atualize a página e tente novamente.");
         }
         return new ColecaoDoUsuario(usuarioId, tipo, limitar(tipo, itens));
     }
@@ -49,7 +49,7 @@ public record ColecaoDoUsuario(UUID usuarioId, TipoColecao tipo, List<String> it
             return List.of();
         }
         if (recebidos.stream().anyMatch(Objects::isNull)) {
-            throw new RequisicaoInvalidaException("Estado inválido.");
+            throw new RequisicaoInvalidaException("Não foi possível atualizar a lista. Atualize a página e tente novamente.");
         }
         return recebidos.stream().map(String::strip).filter(item -> !item.isEmpty()).distinct().toList();
     }
@@ -60,7 +60,7 @@ public record ColecaoDoUsuario(UUID usuarioId, TipoColecao tipo, List<String> it
         }
         if (!tipo.descartaExcesso()) {
             throw new RequisicaoInvalidaException(
-                    "Limite de " + tipo.quantidadeMaxima() + " itens em " + tipo.codigo() + ".");
+                    "Você atingiu o limite de " + tipo.quantidadeMaxima() + " itens nesta lista. Remova algum item para adicionar outro.");
         }
         return itens.subList(0, tipo.quantidadeMaxima());
     }

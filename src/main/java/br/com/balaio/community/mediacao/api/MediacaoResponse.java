@@ -8,7 +8,7 @@ import br.com.balaio.community.mediacao.domain.Mediacao;
 
 public record MediacaoResponse(UUID id, UUID pedido, UUID compradorId, String assunto, String relato,
         String estado, boolean emAnalise, boolean cancelada, String partes, String aberta, String decisao,
-        int tentativas, String ultimoErro, String canceladaEm) {
+        String motivoDecisao, int tentativas, String ultimoErro, String canceladaEm) {
 
     private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final String PARTES_ENVOLVIDAS = "Comprador e ateliê";
@@ -30,7 +30,7 @@ public record MediacaoResponse(UUID id, UUID pedido, UUID compradorId, String as
                 mediacao.assunto(), mediacao.relato(), mediacao.estado().codigo(),
                 emAnalise(mediacao.estado()), mediacao.estaCancelada(), PARTES_ENVOLVIDAS,
                 mediacao.criadaEm().format(FORMATO_DATA),
-                mediacao.decisao() == null ? null : mediacao.decisao().codigo(),
+                mediacao.decisao() == null ? null : mediacao.decisao().codigo(), mediacao.motivoDecisao(),
                 mediacao.tentativasEntrega(), ultimoErroVisivel,
                 mediacao.canceladaEm() == null ? null : mediacao.canceladaEm().format(FORMATO_DATA));
     }

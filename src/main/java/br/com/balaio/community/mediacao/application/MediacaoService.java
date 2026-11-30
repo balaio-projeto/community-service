@@ -71,9 +71,9 @@ public class MediacaoService {
     }
 
     @Transactional
-    public Mediacao registrarDecisao(UUID id, DecisaoMediacao decisao) {
+    public Mediacao registrarDecisao(UUID id, DecisaoMediacao decisao, String motivo) {
         var mediacao = bloquear(id);
-        mediacao.registrarDecisao(decisao, agora());
+        mediacao.registrarDecisao(decisao, motivo, agora());
         return mediacoes.atualizar(mediacao);
     }
 
@@ -95,11 +95,11 @@ public class MediacaoService {
     }
 
     static ConflitoException mediacaoExistente() {
-        return new ConflitoException("MEDIACAO_EXISTENTE", "Já existe uma mediação para este pedido.");
+        return new ConflitoException("MEDIACAO_EXISTENTE", "Já existe uma Mediação para este pedido. Acompanhe o andamento pela página do pedido.");
     }
 
     static RecursoNaoEncontradoException naoEncontrada() {
-        return new RecursoNaoEncontradoException("MEDIACAO_NAO_ENCONTRADA", "Mediação não encontrada.");
+        return new RecursoNaoEncontradoException("MEDIACAO_NAO_ENCONTRADA", "Não encontramos esta Mediação.");
     }
 
     private Mediacao bloquear(UUID id) {

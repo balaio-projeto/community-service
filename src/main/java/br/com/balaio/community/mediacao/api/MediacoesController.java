@@ -81,7 +81,7 @@ public class MediacoesController {
             @RequestBody MediacaoRequests.AlteracaoEstado corpo, UsuarioAutenticado usuario) {
         usuario.exigirPapel(Papel.ADMIN);
         if (corpo == null || !EstadoMediacao.EM_ANALISE.codigo().equals(corpo.estado())) {
-            throw new RequisicaoInvalidaException("Estado inválido.");
+            throw new RequisicaoInvalidaException("Esta Mediação não pode mudar para a etapa solicitada. Atualize a página e tente novamente.");
         }
         return ApiResponse.sucesso(MediacaoResponse.paraAdministrador(mediacoes.iniciarAnalise(id)));
     }
@@ -91,7 +91,7 @@ public class MediacoesController {
     public ResponseEntity<ApiResponse<MediacaoResponse>> decidir(@PathVariable UUID id,
             @RequestBody MediacaoRequests.Decisao corpo, UsuarioAutenticado usuario) {
         usuario.exigirPapel(Papel.ADMIN);
-        mediacoes.registrarDecisao(id, DecisaoMediacao.deCodigo(corpo.decisao()));
+        mediacoes.registrarDecisao(id, DecisaoMediacao.deCodigo(corpo.decisao()), corpo.motivo());
         return respostaDeEntrega(entregas.entregar(id));
     }
 

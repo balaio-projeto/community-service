@@ -21,7 +21,7 @@ import br.com.balaio.community.shared.exception.ServicoIndisponivelException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-    private static final String MENSAGEM_DADOS_INVALIDOS = "Dados inválidos.";
+    private static final String MENSAGEM_DADOS_INVALIDOS = "Confira os dados informados e tente novamente.";
 
     @ExceptionHandler(RequisicaoInvalidaException.class)
     public ResponseEntity<ApiResponse<Void>> requisicaoInvalida(RequisicaoInvalidaException erro) {
@@ -61,18 +61,18 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ApiResponse<Void>> rotaInexistente() {
-        return responder(HttpStatus.NOT_FOUND, "RECURSO_NAO_ENCONTRADO", "Recurso não encontrado.");
+        return responder(HttpStatus.NOT_FOUND, "RECURSO_NAO_ENCONTRADO", "Não encontramos o conteúdo que você procura.");
     }
 
     @ExceptionHandler(OptimisticLockingFailureException.class)
     public ResponseEntity<ApiResponse<Void>> alteracaoConcorrente() {
         return responder(HttpStatus.CONFLICT, "ALTERACAO_CONCORRENTE",
-                "O recurso foi alterado por outra requisição. Recarregue e tente novamente.");
+                "Este conteúdo foi atualizado enquanto você fazia a alteração. Atualize a página e tente novamente.");
     }
 
     @ExceptionHandler(DataAccessException.class)
     public ResponseEntity<ApiResponse<Void>> bancoIndisponivel() {
-        return responder(HttpStatus.INTERNAL_SERVER_ERROR, "ERRO_INTERNO", "Não foi possível acessar os dados.");
+        return responder(HttpStatus.INTERNAL_SERVER_ERROR, "ERRO_INTERNO", "Não foi possível concluir sua solicitação agora. Tente novamente em alguns instantes.");
     }
 
     private ResponseEntity<ApiResponse<Void>> responder(HttpStatus status, CommunityException erro) {

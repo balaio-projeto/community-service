@@ -42,6 +42,8 @@ import br.com.balaio.community.shared.security.UsuarioAutenticado;
 @SpringBootTest(properties = "balaio.worker.enabled=false")
 @Import(MediacaoPostgresTest.Postgres.class)
 class MediacaoPostgresTest {
+    private static final String MOTIVO_REEMBOLSO = "Peça chegou quebrada e o ateliê não tem reposição.";
+
     @TestConfiguration(proxyBeanMethods = false)
     static class Postgres {
         @Bean
@@ -64,7 +66,9 @@ class MediacaoPostgresTest {
                 "Preciso de mediação.", "token"));
         assertThat(mediacoes.iniciarAnalise(mediacao.id()).estado()).isEqualTo(EstadoMediacao.EM_ANALISE);
 
-        mediacoes.registrarDecisao(mediacao.id(), DecisaoMediacao.CANCELAR_REEMBOLSAR);
+        mediacoes.registrarDecisao(mediacao.id(), DecisaoMediacao.CANCELAR_REEMBOLSAR, MOTIVO_REEMBOLSO);
+        assertThat(jdbc.queryForObject("SELECT motivo_decisao FROM mediacoes WHERE id = ?", String.class,
+                mediacao.id())).isEqualTo(MOTIVO_REEMBOLSO);
         when(commerce.entregaDeDecisoesConfigurada()).thenReturn(true);
         doThrow(FalhaNaEntregaException.temporaria("commerce indisponível", new ResourceAccessException("timeout")))
                 .doNothing().when(commerce)
@@ -77,7 +81,8 @@ class MediacaoPostgresTest {
         assertThat(entregas.aguardandoEntrega(50)).containsExactly(mediacao.id());
 
         assertThat(entregas.entregar(mediacao.id()).estado()).isEqualTo(EstadoMediacao.DECIDIDA);
-        assertThat(mediacoes.registrarDecisao(mediacao.id(), DecisaoMediacao.CANCELAR_REEMBOLSAR).estado())
+        assertThat(mediacoes.registrarDecisao(mediacao.id(), DecisaoMediacao.CANCELAR_REEMBOLSAR, MOTIVO_REEMBOLSO)
+                .estado())
                 .isEqualTo(EstadoMediacao.DECIDIDA);
     }
 
@@ -85,7 +90,7 @@ class MediacaoPostgresTest {
     void mediacaoComEntregaRecusadaPersisteEstadoTerminalEPodeSerReprocessada() {
         UUID pedido = UUID.randomUUID();
         var mediacao = mediacoes.abrir(new AberturaMediacao(pedido, UUID.randomUUID(), "Ajuda", "Relato.", "token"));
-        mediacoes.registrarDecisao(mediacao.id(), DecisaoMediacao.NEGAR);
+        mediacoes.registrarDecisao(mediacao.id(), DecisaoMediacao.NEGAR, null);
         when(commerce.entregaDeDecisoesConfigurada()).thenReturn(true);
         doThrow(FalhaNaEntregaException.definitiva("commerce recusou a decisão com HTTP 409", null)).doNothing()
                 .when(commerce).aplicarDecisao(any(), any(), any());

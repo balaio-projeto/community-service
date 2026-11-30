@@ -70,7 +70,7 @@ class PerfilHttpAdapter implements PerfilPort {
         } catch (HttpClientErrorException.Unauthorized sessaoInvalida) {
             throw new NaoAutenticadoException();
         } catch (RestClientException | RespostaIncompativelException indisponivel) {
-            throw new ServicoIndisponivelException("PERFIL_INDISPONIVEL", "Não foi possível consultar o perfil.");
+            throw new ServicoIndisponivelException("PERFIL_INDISPONIVEL", "Não foi possível consultar o perfil agora. Tente novamente em alguns instantes.");
         }
     }
 }

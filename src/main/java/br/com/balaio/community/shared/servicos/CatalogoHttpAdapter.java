@@ -33,7 +33,7 @@ class CatalogoHttpAdapter implements CatalogoPort {
         } catch (HttpClientErrorException.NotFound naoEncontrada) {
             return Optional.empty();
         } catch (RestClientException | RespostaIncompativelException indisponivel) {
-            throw new ServicoIndisponivelException("CATALOGO_INDISPONIVEL", "Não foi possível consultar a peça.");
+            throw new ServicoIndisponivelException("CATALOGO_INDISPONIVEL", "Não foi possível consultar a peça agora. Tente novamente em alguns instantes.");
         }
     }
 }

@@ -20,6 +20,6 @@ public enum SituacaoVideo {
 
     public static SituacaoVideo deCodigo(String codigo) {
         return Arrays.stream(values()).filter(situacao -> situacao.codigo.equals(codigo)).findFirst()
-                .orElseThrow(() -> new RequisicaoInvalidaException("Situação do vídeo inválida."));
+                .orElseThrow(() -> new RequisicaoInvalidaException("Escolha uma situação válida para o vídeo."));
     }
 }

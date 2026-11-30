@@ -8,8 +8,7 @@ public record Pagina(int numero, int tamanho) {
 
     public Pagina {
         if (numero < 0 || tamanho < 1 || tamanho > TAMANHO_MAXIMO) {
-            throw new RequisicaoInvalidaException(
-                    "Paginação inválida: use pagina >= 0 e tamanho entre 1 e " + TAMANHO_MAXIMO + ".");
+            throw new RequisicaoInvalidaException("Não foi possível carregar esta página da lista. Atualize e tente novamente.");
         }
     }
 
