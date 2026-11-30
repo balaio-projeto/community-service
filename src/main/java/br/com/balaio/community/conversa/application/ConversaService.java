@@ -55,7 +55,7 @@ public class ConversaService {
     public Mensagem enviar(UUID pedidoId, String texto, String chave, UsuarioAutenticado autor) {
         var parte = exigirParte(pedidoId, autor);
         if (chave == null || chave.isBlank() || chave.length() > 160) {
-            throw new RequisicaoInvalidaException("Informe uma chave de idempotência válida.");
+            throw new RequisicaoInvalidaException("Não foi possível enviar a mensagem. Atualize a página e tente novamente.");
         }
         var nova = Mensagem.enviar(pedidoId, autor.id(), parte, texto, agora());
         return transacao.execute(status -> {
@@ -81,7 +81,7 @@ public class ConversaService {
     private ParteDaConversa exigirParte(UUID pedidoId, UsuarioAutenticado usuario) {
         return pedidos.parteNoPedido(pedidoId, usuario)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("CONVERSA_NAO_ENCONTRADA",
-                        "Conversa não encontrada."));
+                        "Não encontramos esta conversa."));
     }
 
     private OffsetDateTime agora() {

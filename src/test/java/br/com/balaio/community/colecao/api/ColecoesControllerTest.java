@@ -89,7 +89,7 @@ class ColecoesControllerTest {
         mvc.perform(put("/api/v1/estado/favoritos").with(logado()).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"outra\":[\"cesto\"]}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.erro.mensagem").value("Estado inválido."));
+                .andExpect(jsonPath("$.erro.mensagem").value("Não foi possível atualizar a lista. Atualize a página e tente novamente."));
         verifyNoInteractions(colecoes);
     }
 

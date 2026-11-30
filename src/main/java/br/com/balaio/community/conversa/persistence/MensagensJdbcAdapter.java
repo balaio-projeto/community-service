@@ -43,7 +43,7 @@ class MensagensJdbcAdapter implements MensagensPort {
                 .query(MensagensJdbcAdapter::mensagem).single();
         if (!existente.pedidoId().equals(mensagem.pedidoId()) || !existente.texto().equals(mensagem.texto())) {
             throw new ConflitoException("CHAVE_IDEMPOTENCIA_REUTILIZADA",
-                    "A chave de idempotência já foi usada para outra mensagem.");
+                    "Não foi possível enviar a mensagem. Atualize a conversa e tente novamente.");
         }
         return existente;
     }

@@ -15,6 +15,7 @@ import br.com.balaio.community.shared.servicos.PerfilPort;
 import br.com.balaio.community.pergunta.application.port.out.PerguntasPort;
 import br.com.balaio.community.pergunta.domain.Pergunta;
 import br.com.balaio.community.shared.exception.AcessoNegadoException;
+import br.com.balaio.community.shared.exception.ConflitoException;
 import br.com.balaio.community.shared.exception.RecursoNaoEncontradoException;
 import br.com.balaio.community.shared.paginacao.Pagina;
 import br.com.balaio.community.shared.security.Papel;
@@ -43,7 +44,11 @@ public class PerguntaService {
     }
 
     public Pergunta perguntar(String pecaSlug, String texto, UsuarioAutenticado autor) {
-        exigirPeca(pecaSlug, Optional.of(autor.token()));
+        PecaCatalogo peca = exigirPeca(pecaSlug, Optional.of(autor.token()));
+        if (ehArtesaoResponsavel(autor, peca)) {
+            throw new ConflitoException("PERGUNTA_NA_PROPRIA_PECA",
+                    "Esta peça é do seu ateliê. Para falar com quem perguntou, use o botão “Responder pergunta” em cada pergunta.");
+        }
         String nomeAutor = perfis.nomeDoUsuario(autor.token());
         return perguntas.salvar(Pergunta.fazer(pecaSlug, autor.id(), nomeAutor, texto, agora()));
     }
@@ -53,9 +58,9 @@ public class PerguntaService {
         return transacao.execute(status -> {
             var pergunta = perguntas.buscar(perguntaId).filter(encontrada -> encontrada.pertenceAPeca(pecaSlug))
                     .orElseThrow(() -> new RecursoNaoEncontradoException("PERGUNTA_NAO_ENCONTRADA",
-                            "Pergunta não encontrada."));
+                            "Não encontramos esta pergunta."));
             if (!ehArtesaoResponsavel(artesao, peca)) {
-                throw new AcessoNegadoException("Somente o artesão responsável pode responder.");
+                throw new AcessoNegadoException("Somente o artesão responsável pela peça pode responder.");
             }
             pergunta.responder(texto, agora());
             return perguntas.salvar(pergunta);
@@ -64,7 +69,7 @@ public class PerguntaService {
 
     private PecaCatalogo exigirPeca(String pecaSlug, Optional<String> tokenVisitante) {
         return pecas.buscar(pecaSlug, tokenVisitante)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("PECA_NAO_ENCONTRADA", "Peça não encontrada."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("PECA_NAO_ENCONTRADA", "Não encontramos esta peça. Ela pode ter sido removida ou não estar mais disponível."));
     }
 
     private static boolean ehArtesaoResponsavel(UsuarioAutenticado usuario, PecaCatalogo peca) {

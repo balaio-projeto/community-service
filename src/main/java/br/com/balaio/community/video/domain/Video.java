@@ -160,7 +160,7 @@ public final class Video {
                 .filter(etiqueta -> !etiqueta.isEmpty()).forEach(semRepeticao::add);
         if (semRepeticao.size() > QUANTIDADE_MAXIMA_ETIQUETAS
                 || semRepeticao.stream().anyMatch(etiqueta -> !FORMATO_ETIQUETA.matcher(etiqueta).matches())) {
-            throw new RequisicaoInvalidaException("Etiquetas inválidas.");
+            throw new RequisicaoInvalidaException("Confira as etiquetas do vídeo e tente novamente.");
         }
         return List.copyOf(semRepeticao);
     }
@@ -170,7 +170,7 @@ public final class Video {
             return null;
         }
         if (!FORMATO_DURACAO.matcher(duracao.strip()).matches()) {
-            throw new RequisicaoInvalidaException("Duração inválida; use m:ss.");
+            throw new RequisicaoInvalidaException("Informe a duração no formato minutos:segundos, por exemplo 1:30.");
         }
         return duracao.strip();
     }

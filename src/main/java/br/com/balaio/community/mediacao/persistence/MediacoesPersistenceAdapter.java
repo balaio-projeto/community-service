@@ -36,7 +36,7 @@ class MediacoesPersistenceAdapter implements MediacoesPort {
         try {
             return repositorio.saveAndFlush(MediacaoJpaEntity.de(mediacao)).paraDominio();
         } catch (DataIntegrityViolationException duplicada) {
-            throw new ConflitoException("MEDIACAO_EXISTENTE", "Já existe uma mediação para este pedido.");
+            throw new ConflitoException("MEDIACAO_EXISTENTE", "Já existe uma Mediação para este pedido. Acompanhe o andamento pela página do pedido.");
         }
     }
 
@@ -44,7 +44,7 @@ class MediacoesPersistenceAdapter implements MediacoesPort {
     public Mediacao atualizar(Mediacao mediacao) {
         var entidade = repositorio.findById(mediacao.id())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("MEDIACAO_NAO_ENCONTRADA",
-                        "Mediação não encontrada."));
+                        "Não encontramos esta Mediação."));
         entidade.copiarEstadoDe(mediacao);
         return repositorio.save(entidade).paraDominio();
     }

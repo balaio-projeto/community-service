@@ -61,7 +61,7 @@ class PerguntasControllerTest {
     @Test
     void pecaInexistenteRetorna404() throws Exception {
         when(perguntas.listarDaPeca("vaso-de-barro", Pagina.primeira()))
-                .thenThrow(new RecursoNaoEncontradoException("PECA_NAO_ENCONTRADA", "Peça não encontrada."));
+                .thenThrow(new RecursoNaoEncontradoException("PECA_NAO_ENCONTRADA", "Não encontramos esta peça. Ela pode ter sido removida ou não estar mais disponível."));
 
         mvc.perform(get(URL)).andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.erro.codigo").value("PECA_NAO_ENCONTRADA"));
@@ -90,7 +90,7 @@ class PerguntasControllerTest {
     void respostaDeQuemNaoEhDonoRetorna403() throws Exception {
         UUID id = UUID.randomUUID();
         when(perguntas.responder(eq("vaso-de-barro"), eq(id), eq("Sim."), any()))
-                .thenThrow(new AcessoNegadoException("Somente o artesão responsável pode responder."));
+                .thenThrow(new AcessoNegadoException("Somente o artesão responsável pela peça pode responder."));
 
         mvc.perform(patch(URL + "/" + id).with(usuario("artesao")).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"resposta\":\"Sim.\"}"))

@@ -8,7 +8,7 @@ public record ArquivoMidia(String chave, String tipoConteudo, long tamanhoBytes)
 
     public static ArquivoMidia novo(UUID videoId, TipoMidia tipo, String tipoConteudo, long tamanhoBytes) {
         String extensao = tipo.extensaoPara(tipoConteudo).orElseThrow(
-                () -> new RequisicaoInvalidaException("Formato de arquivo não aceito."));
+                () -> new RequisicaoInvalidaException("Este formato de arquivo não é aceito. Escolha outro arquivo."));
         if (tamanhoBytes == 0 || tamanhoBytes > tipo.tamanhoMaximoBytes()) {
             throw new RequisicaoInvalidaException(
                     "O arquivo deve ter até " + tipo.tamanhoMaximoBytes() / (1024 * 1024) + " MB.");

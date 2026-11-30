@@ -34,6 +34,7 @@ public class SecurityConfig {
     };
     static final String[] LEITURAS_PUBLICAS = {
         "/api/v1/pecas/*/perguntas", "/api/v1/artesaos/*/reputacao",
+        "/api/v1/pecas/*/avaliacoes", "/api/v1/artesaos/*/avaliacoes",
         "/api/v1/videos", "/api/v1/videos/*", "/api/v1/videos/*/arquivo", "/api/v1/videos/*/capa",
         "/api/v1/videos/*/comentarios"
     };
@@ -82,9 +83,9 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> { })
                         .authenticationEntryPoint((requisicao, resposta, erro) -> escreverErro(resposta,
-                                HttpStatus.UNAUTHORIZED, "NAO_AUTENTICADO", "Autenticação necessária.")))
+                                HttpStatus.UNAUTHORIZED, "NAO_AUTENTICADO", "Entre na sua conta para continuar.")))
                 .exceptionHandling(erros -> erros.accessDeniedHandler((requisicao, resposta, erro) -> escreverErro(
-                        resposta, HttpStatus.FORBIDDEN, "SEM_PERMISSAO", "Operação não permitida.")))
+                        resposta, HttpStatus.FORBIDDEN, "SEM_PERMISSAO", "Sua conta não tem permissão para realizar esta ação.")))
                 .build();
     }
 

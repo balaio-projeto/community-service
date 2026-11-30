@@ -74,15 +74,15 @@ class PedidosCommerceHttpAdapter implements PedidosCommercePort {
         try {
             pedido = consultasCommerce.consultarPedido(pedidoId, tokenComprador);
         } catch (HttpClientErrorException.NotFound naoEncontrado) {
-            throw new RecursoNaoEncontradoException("PEDIDO_NAO_ENCONTRADO", "Pedido não encontrado.");
+            throw new RecursoNaoEncontradoException("PEDIDO_NAO_ENCONTRADO", "Não encontramos este pedido. Confira a lista dos seus pedidos.");
         } catch (HttpClientErrorException.Forbidden semPermissao) {
-            throw new AcessoNegadoException("Este pedido não pertence a você.");
+            throw new AcessoNegadoException("Este pedido não está vinculado à sua conta.");
         } catch (RestClientException | RespostaIncompativelException | IllegalArgumentException indisponivel) {
             throw commerceIndisponivel();
         }
         if (!ESTADOS_QUE_ACEITAM_MEDIACAO.contains(pedido.path("estado").asString())) {
             throw new ConflitoException("PEDIDO_SEM_MEDIACAO",
-                    "A mediação só pode ser aberta depois que o pagamento do pedido é confirmado.");
+                    "A Mediação só pode ser aberta depois que o pagamento do pedido for confirmado.");
         }
         try {
             String artesao = pedido.path("artesaoId").asString();
@@ -106,7 +106,7 @@ class PedidosCommerceHttpAdapter implements PedidosCommercePort {
     }
 
     private static ServicoIndisponivelException commerceIndisponivel() {
-        return new ServicoIndisponivelException("COMMERCE_INDISPONIVEL", "Não foi possível consultar o pedido.");
+        return new ServicoIndisponivelException("COMMERCE_INDISPONIVEL", "Não foi possível consultar o pedido agora. Tente novamente em alguns instantes.");
     }
 
     @Override

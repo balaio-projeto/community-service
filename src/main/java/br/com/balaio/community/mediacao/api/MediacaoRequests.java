@@ -12,6 +12,6 @@ final class MediacaoRequests {
     record AlteracaoEstado(String estado) {
     }
 
-    record Decisao(String decisao) {
+    record Decisao(String decisao, String motivo) {
     }
 }

@@ -63,7 +63,7 @@ class ConversasControllerTest {
     @Test
     void terceiroRecebe404SemVerMensagens() throws Exception {
         when(conversas.lerConversa(any(), any()))
-                .thenThrow(new RecursoNaoEncontradoException("CONVERSA_NAO_ENCONTRADA", "Conversa não encontrada."));
+                .thenThrow(new RecursoNaoEncontradoException("CONVERSA_NAO_ENCONTRADA", "Não encontramos esta conversa."));
 
         mvc.perform(get("/api/v1/pedidos/" + UUID.randomUUID() + "/conversa").with(usuario("artesao")))
                 .andExpect(status().isNotFound())

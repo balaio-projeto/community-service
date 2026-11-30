@@ -21,12 +21,12 @@ final class ArquivoTemporarioLimitado {
             while ((lidos = origem.read(bloco)) != -1) {
                 total += lidos;
                 if (total > limite) {
-                    throw new RequisicaoInvalidaException("O arquivo excede o tamanho permitido.");
+                    throw new RequisicaoInvalidaException("O arquivo é maior que o tamanho permitido. Escolha um arquivo menor.");
                 }
                 saida.write(bloco, 0, lidos);
             }
             if (total == 0) {
-                throw new RequisicaoInvalidaException("O arquivo está vazio.");
+                throw new RequisicaoInvalidaException("O arquivo enviado está vazio. Escolha outro arquivo.");
             }
             return total;
         }

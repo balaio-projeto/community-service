@@ -37,6 +37,7 @@ import br.com.balaio.community.shared.config.WebConfig;
 import br.com.balaio.community.shared.exception.AcessoNegadoException;
 import br.com.balaio.community.shared.exception.ConflitoException;
 import br.com.balaio.community.shared.exception.RecursoNaoEncontradoException;
+import br.com.balaio.community.shared.exception.RequisicaoInvalidaException;
 import br.com.balaio.community.shared.paginacao.Pagina;
 import br.com.balaio.community.shared.security.Papel;
 import br.com.balaio.community.shared.security.SecurityConfig;
@@ -171,7 +172,7 @@ class MediacoesControllerTest {
     @Test
     void reprocessamentoConfirmadoRetorna200() throws Exception {
         var mediacao = mediacao(UUID.randomUUID(), UUID.randomUUID());
-        mediacao.registrarDecisao(DecisaoMediacao.NEGAR, CRIADA_EM);
+        mediacao.registrarDecisao(DecisaoMediacao.NEGAR, null, CRIADA_EM);
         mediacao.confirmarEntregaDaDecisao(CRIADA_EM);
         when(entregas.reprocessar(mediacao.id())).thenReturn(mediacao);
 
@@ -227,7 +228,7 @@ class MediacoesControllerTest {
     @Test
     void decisaoAindaNaoConfirmadaPeloCommerceRetorna202() throws Exception {
         var mediacao = mediacao(UUID.randomUUID(), UUID.randomUUID());
-        mediacao.registrarDecisao(DecisaoMediacao.NEGAR, CRIADA_EM);
+        mediacao.registrarDecisao(DecisaoMediacao.NEGAR, null, CRIADA_EM);
         when(entregas.entregar(mediacao.id())).thenReturn(mediacao);
 
         mvc.perform(post(URL + "/" + mediacao.id() + "/decisao").with(usuario("admin"))
@@ -235,6 +236,61 @@ class MediacoesControllerTest {
                 .andExpect(status().isAccepted())
                 .andExpect(jsonPath("$.dados.estado").value("decisao_pendente"))
                 .andExpect(jsonPath("$.dados.decisao").value("negar"));
+    }
+
+    @Test
+    void decisaoDeReembolsoRepassaMotivoEDevolveRegistrado() throws Exception {
+        var mediacao = mediacao(UUID.randomUUID(), UUID.randomUUID());
+        var motivo = "Peça chegou quebrada e o ateliê não tem reposição.";
+        mediacao.registrarDecisao(DecisaoMediacao.CANCELAR_REEMBOLSAR, motivo, CRIADA_EM);
+        when(entregas.entregar(mediacao.id())).thenReturn(mediacao);
+
+        mvc.perform(post(URL + "/" + mediacao.id() + "/decisao").with(usuario("admin"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"decisao\":\"cancelar_reembolsar\",\"motivo\":\"" + motivo + "\"}"))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.dados.decisao").value("cancelar_reembolsar"))
+                .andExpect(jsonPath("$.dados.motivoDecisao").value(motivo));
+        verify(mediacoes).registrarDecisao(mediacao.id(), DecisaoMediacao.CANCELAR_REEMBOLSAR, motivo);
+    }
+
+    @Test
+    void decisaoSemMotivoChegaAoServicoComoNula() throws Exception {
+        var mediacao = mediacao(UUID.randomUUID(), UUID.randomUUID());
+        mediacao.registrarDecisao(DecisaoMediacao.NEGAR, null, CRIADA_EM);
+        when(entregas.entregar(mediacao.id())).thenReturn(mediacao);
+
+        mvc.perform(post(URL + "/" + mediacao.id() + "/decisao").with(usuario("admin"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"decisao\":\"negar\"}"))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.dados.motivoDecisao").isEmpty());
+        verify(mediacoes).registrarDecisao(mediacao.id(), DecisaoMediacao.NEGAR, null);
+    }
+
+    @Test
+    void motivoInvalidoRetorna400SemEntregarAoCommerce() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(mediacoes.registrarDecisao(id, DecisaoMediacao.CANCELAR_REEMBOLSAR, "curto"))
+                .thenThrow(new RequisicaoInvalidaException("Para cancelar o pedido e reembolsar, explique o motivo "
+                        + "da decisão com 10 a 500 caracteres."));
+
+        mvc.perform(post(URL + "/" + id + "/decisao").with(usuario("admin"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"decisao\":\"cancelar_reembolsar\",\"motivo\":\"curto\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erro.codigo").value("REQUISICAO_INVALIDA"));
+        verifyNoInteractions(entregas);
+    }
+
+    @Test
+    void compradorVeOMotivoDaDecisao() throws Exception {
+        UUID comprador = UUID.randomUUID();
+        var mediacao = mediacao(UUID.randomUUID(), comprador);
+        mediacao.registrarDecisao(DecisaoMediacao.CANCELAR_REEMBOLSAR, "Peça chegou quebrada.", CRIADA_EM);
+        when(mediacoes.listarDoComprador(comprador, Pagina.primeira())).thenReturn(List.of(mediacao));
+
+        mvc.perform(get(URL).with(usuario("comprador", comprador)))
+                .andExpect(jsonPath("$.dados[0].motivoDecisao").value("Peça chegou quebrada."));
     }
 
     @Test
@@ -282,7 +338,7 @@ class MediacoesControllerTest {
     void cancelamentoDeMediacaoDeOutroCompradorRetorna404() throws Exception {
         UUID id = UUID.randomUUID();
         when(mediacoes.cancelar(eq(id), any())).thenThrow(new RecursoNaoEncontradoException(
-                "MEDIACAO_NAO_ENCONTRADA", "Mediação não encontrada."));
+                "MEDIACAO_NAO_ENCONTRADA", "Não encontramos esta Mediação."));
 
         mvc.perform(post(URL + "/" + id + "/cancelamento").with(usuario("comprador")))
                 .andExpect(status().isNotFound())
@@ -293,7 +349,7 @@ class MediacoesControllerTest {
     void cancelamentoForaDeAbertaOuEmAnaliseRetorna409() throws Exception {
         UUID id = UUID.randomUUID();
         when(mediacoes.cancelar(eq(id), any())).thenThrow(new ConflitoException("MEDIACAO_CONFLITANTE",
-                "Só é possível cancelar uma mediação aberta ou em análise."));
+                "Só é possível cancelar uma Mediação aberta ou em análise."));
 
         mvc.perform(post(URL + "/" + id + "/cancelamento").with(usuario("admin")))
                 .andExpect(status().isConflict())
@@ -320,7 +376,7 @@ class MediacoesControllerTest {
     @Test
     void mediacaoDecididaContinuaMarcadaComoEmAnalise() throws Exception {
         var mediacao = mediacao(UUID.randomUUID(), UUID.randomUUID());
-        mediacao.registrarDecisao(DecisaoMediacao.NEGAR, CRIADA_EM);
+        mediacao.registrarDecisao(DecisaoMediacao.NEGAR, null, CRIADA_EM);
         mediacao.confirmarEntregaDaDecisao(CRIADA_EM);
         when(mediacoes.listarTodas(Pagina.primeira())).thenReturn(List.of(mediacao));
 
@@ -351,7 +407,7 @@ class MediacoesControllerTest {
 
     private static Mediacao mediacaoComEntregaRecusada(UUID comprador) {
         var mediacao = mediacao(UUID.randomUUID(), comprador);
-        mediacao.registrarDecisao(DecisaoMediacao.NEGAR, CRIADA_EM);
+        mediacao.registrarDecisao(DecisaoMediacao.NEGAR, null, CRIADA_EM);
         mediacao.registrarFalhaDefinitivaNaEntrega("commerce recusou a decisão com HTTP 409", CRIADA_EM);
         return mediacao;
     }

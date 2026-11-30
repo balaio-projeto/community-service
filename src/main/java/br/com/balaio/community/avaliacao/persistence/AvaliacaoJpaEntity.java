@@ -16,6 +16,7 @@ import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 
 import br.com.balaio.community.avaliacao.domain.Avaliacao;
+import br.com.balaio.community.avaliacao.domain.NomeDeExibicao;
 
 @Entity
 @Table(name = "avaliacoes")
@@ -50,6 +51,9 @@ class AvaliacaoJpaEntity {
     @Column(name = "criada_em", nullable = false)
     private OffsetDateTime criadaEm;
 
+    @Column(name = "autor_exibicao", length = NomeDeExibicao.TAMANHO_MAXIMO)
+    private String autorExibicao;
+
     protected AvaliacaoJpaEntity() {
     }
 
@@ -64,10 +68,12 @@ class AvaliacaoJpaEntity {
         entidade.comentario = avaliacao.comentario();
         entidade.aspectos = new ArrayList<>(avaliacao.aspectos());
         entidade.criadaEm = avaliacao.criadaEm();
+        entidade.autorExibicao = avaliacao.autorExibicao();
         return entidade;
     }
 
     Avaliacao paraDominio() {
-        return new Avaliacao(id, pedidoId, compradorId, artesaoId, pecaSlug, nota, comentario, aspectos, criadaEm);
+        return new Avaliacao(id, pedidoId, compradorId, artesaoId, pecaSlug, nota, comentario, aspectos, criadaEm,
+                autorExibicao);
     }
 }

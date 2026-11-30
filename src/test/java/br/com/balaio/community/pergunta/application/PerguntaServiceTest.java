@@ -26,6 +26,7 @@ import br.com.balaio.community.shared.servicos.PerfilPort;
 import br.com.balaio.community.pergunta.application.port.out.PerguntasPort;
 import br.com.balaio.community.pergunta.domain.Pergunta;
 import br.com.balaio.community.shared.exception.AcessoNegadoException;
+import br.com.balaio.community.shared.exception.ConflitoException;
 import br.com.balaio.community.shared.exception.RecursoNaoEncontradoException;
 import br.com.balaio.community.shared.security.Papel;
 import br.com.balaio.community.shared.security.UsuarioAutenticado;
@@ -70,6 +71,24 @@ class PerguntaServiceTest {
         assertThatThrownBy(() -> perguntas.listarDaPeca("nao-existe", Pagina.primeira()))
                 .isInstanceOf(RecursoNaoEncontradoException.class);
         verifyNoInteractions(perfis);
+    }
+
+    @Test
+    void artesaoDonoNaoCriaPerguntaNaPropriaPeca() {
+        assertThatThrownBy(() -> perguntas.perguntar(PECA, "Opa amigo! Sigo à disposição.", dono))
+                .isInstanceOf(ConflitoException.class)
+                .hasMessageContaining("Responder pergunta");
+        assertThat(perguntas.listarDaPeca(PECA, Pagina.primeira())).isEmpty();
+        verifyNoInteractions(perfis);
+    }
+
+    @Test
+    void outroArtesaoPodePerguntarNaPecaDeOutroAtelie() {
+        var outroArtesao = new UsuarioAutenticado(UUID.randomUUID(), Papel.ARTESAO, "t1");
+
+        var criada = perguntas.perguntar(PECA, "Faz em outro tamanho?", outroArtesao);
+
+        assertThat(criada.autorId()).isEqualTo(outroArtesao.id());
     }
 
     @Test
