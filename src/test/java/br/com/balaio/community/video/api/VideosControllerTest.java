@@ -95,6 +95,8 @@ class VideosControllerTest {
                 .andExpect(status().isPartialContent())
                 .andExpect(header().string("Content-Range", "bytes 2-5/10"))
                 .andExpect(header().string("Accept-Ranges", "bytes"))
+                .andExpect(header().string("Cache-Control", "max-age=3600, private"))
+                .andExpect(header().string("ETag", "\"versao-1\""))
                 .andExpect(content().string("2345"));
     }
 
@@ -131,7 +133,7 @@ class VideosControllerTest {
                 return new java.io.ByteArrayInputStream(bytes, (int) primeiroByte,
                         (int) (ultimoByte - primeiroByte + 1));
             }
-        }, "video/mp4");
+        }, "video/mp4", "versao-1");
     }
 
     @Test

@@ -1,10 +1,12 @@
 package br.com.balaio.community.video.api;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -38,6 +40,8 @@ import br.com.balaio.community.video.domain.TipoMidia;
 @RequestMapping("/api/v1/videos")
 @Tag(name = "Vídeos", description = "Vídeos dos ateliês, upload de arquivo/capa e comentários")
 public class VideosController {
+    private static final CacheControl CACHE_DO_VIDEO = CacheControl.maxAge(Duration.ofHours(1)).cachePrivate();
+
     private final VideoService videos;
     private final ComentarioVideoService comentarios;
 
@@ -115,7 +119,8 @@ public class VideosController {
     public ResponseEntity<StreamingResponseBody> arquivo(@PathVariable UUID id,
             @RequestHeader(value = HttpHeaders.RANGE, required = false) String range,
             Optional<UsuarioAutenticado> usuario) {
-        return EntregaDeMidia.responder(videos.abrirMidia(id, TipoMidia.VIDEO, usuario), range);
+        return EntregaDeMidia.responder(videos.abrirMidia(id, TipoMidia.VIDEO, usuario), range,
+                CACHE_DO_VIDEO);
     }
 
     @GetMapping("/{id}/capa")
@@ -123,7 +128,8 @@ public class VideosController {
     public ResponseEntity<StreamingResponseBody> capa(@PathVariable UUID id,
             @RequestHeader(value = HttpHeaders.RANGE, required = false) String range,
             Optional<UsuarioAutenticado> usuario) {
-        return EntregaDeMidia.responder(videos.abrirMidia(id, TipoMidia.CAPA, usuario), range);
+        return EntregaDeMidia.responder(videos.abrirMidia(id, TipoMidia.CAPA, usuario), range,
+                CacheControl.noCache());
     }
 
     @PostMapping("/{id}/visualizacoes")

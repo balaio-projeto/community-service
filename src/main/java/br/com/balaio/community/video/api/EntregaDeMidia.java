@@ -18,7 +18,8 @@ final class EntregaDeMidia {
     private EntregaDeMidia() {
     }
 
-    static ResponseEntity<StreamingResponseBody> responder(MidiaParaEntrega midia, String cabecalhoRange) {
+    static ResponseEntity<StreamingResponseBody> responder(MidiaParaEntrega midia, String cabecalhoRange,
+            CacheControl cache) {
         long tamanho = midia.conteudo().tamanho();
         List<HttpRange> trechos;
         try {
@@ -30,7 +31,7 @@ final class EntregaDeMidia {
             return foraDoIntervalo(tamanho);
         }
         if (trechos.isEmpty()) {
-            return corpo(HttpStatus.OK, midia, 0, tamanho - 1).build();
+            return corpo(HttpStatus.OK, midia, cache, 0, tamanho - 1).build();
         }
         long inicio;
         long fim;
@@ -43,17 +44,19 @@ final class EntregaDeMidia {
         if (inicio >= tamanho || fim < inicio) {
             return foraDoIntervalo(tamanho);
         }
-        return corpo(HttpStatus.PARTIAL_CONTENT, midia, inicio, fim)
+        return corpo(HttpStatus.PARTIAL_CONTENT, midia, cache, inicio, fim)
                 .header(HttpHeaders.CONTENT_RANGE, UNIDADE_BYTES + " " + inicio + "-" + fim + "/" + tamanho)
                 .build();
     }
 
-    private static ConstrutorDeResposta corpo(HttpStatus status, MidiaParaEntrega midia, long inicio, long fim) {
+    private static ConstrutorDeResposta corpo(HttpStatus status, MidiaParaEntrega midia, CacheControl cache,
+            long inicio, long fim) {
         return new ConstrutorDeResposta(ResponseEntity.status(status)
                 .contentType(MediaType.parseMediaType(midia.tipoConteudo()))
                 .contentLength(fim - inicio + 1)
                 .header(HttpHeaders.ACCEPT_RANGES, UNIDADE_BYTES)
-                .cacheControl(CacheControl.noCache()), midia, inicio, fim);
+                .eTag(midia.versao())
+                .cacheControl(cache), midia, inicio, fim);
     }
 
     private static ResponseEntity<StreamingResponseBody> foraDoIntervalo(long tamanho) {
