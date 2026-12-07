@@ -1,6 +1,7 @@
 package br.com.balaio.community.video.application;
 
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -132,7 +133,8 @@ public class VideoService {
         var arquivo = Optional.ofNullable(tipo == TipoMidia.VIDEO ? video.arquivo() : video.capa())
                 .orElseThrow(VideoService::naoEncontrado);
         var conteudo = armazenamento.abrir(arquivo.chave()).orElseThrow(VideoService::naoEncontrado);
-        return new MidiaParaEntrega(conteudo, arquivo.tipoConteudo());
+        var versao = UUID.nameUUIDFromBytes(arquivo.chave().getBytes(StandardCharsets.UTF_8)).toString();
+        return new MidiaParaEntrega(conteudo, arquivo.tipoConteudo(), versao);
     }
 
     Video visivel(UUID id, Optional<UsuarioAutenticado> usuario) {
@@ -240,6 +242,7 @@ public class VideoService {
     public record VideoComNumeros(Video video, long curtidas, long comentarios) {
     }
 
-    public record MidiaParaEntrega(ArmazenamentoMidiaPort.MidiaArmazenada conteudo, String tipoConteudo) {
+    public record MidiaParaEntrega(ArmazenamentoMidiaPort.MidiaArmazenada conteudo, String tipoConteudo,
+            String versao) {
     }
 }
